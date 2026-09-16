@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+while IFS= read -r dynurl; do
+  [ -z "$dynurl" ] && continue
+  case "$dynurl" in
+    \#*) continue ;;
+  esac
+  curl --fail --silent --show-error --location --max-time 30 "$dynurl" >/dev/null
+done < /etc/cloudns/dynurls

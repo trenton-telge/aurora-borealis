@@ -1,0 +1,21 @@
+# Secrets and local credentials
+*.secret.yaml
+*.secrets.yaml
+.env
+.env.*
+kubeconfig
+kubeconfig*
+*.key
+*.pem
+
+# Database dumps and application data
+*.sql
+*.sql.gz
+backups/*.tar*
+data/
+
+# Local editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

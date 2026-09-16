@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cert-manager
+  namespace: cert-manager
+spec:
+  template:
+    spec:
+      hostAliases:
+        - ip: 192.168.1.150
+          hostnames:
+            - trentontelge.com
+            - www.trentontelge.com
