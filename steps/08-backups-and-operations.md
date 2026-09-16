@@ -10,7 +10,7 @@ Back up:
 - Kubernetes manifests and Helm values, excluding secrets
 - encrypted copies of Kubernetes secrets or the chosen secrets-manager data
 - MySQL logical dumps
-- Immich PostgreSQL dumps and configuration
+- Immich PostgreSQL dumps (`kubectl -n photos exec statefulset/immich-postgres -- pg_dump -U immich immich`) and configuration
 - Home Assistant `/config` backup and recorder data
 - Gitea repositories, database, attachments, and configuration
 - Plex metadata and configuration

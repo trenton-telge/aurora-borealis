@@ -97,14 +97,43 @@ Do not put the live MySQL datadir on the SMB PVC. Test restoring a dump into a s
 
 ## Immich
 
-Immich requires its application components, PostgreSQL, Redis, and a photo library. Follow the current Immich deployment documentation and use:
+Immich runs in `photos` at `photos.trentontelge.com`. PostgreSQL and Valkey use `microk8s-hostpath`. The library is `microk8s-data/immich-library` on the NAS. The tracked chart pin is Immich chart `0.13.2` / app `v3.2.0`; bump both together after reading Immich release notes.
 
-- `microk8s-hostpath` PVC for PostgreSQL
-- `microk8s-hostpath` PVC for Redis if persistence is enabled
-- the SMB PVC mounted at the library path
-- a separate backup of PostgreSQL and Immich configuration
+Prerequisites: ClouDNS CNAME `photos.trentontelge.com` → `trentontelge.com`, NAS directory `immich-library/` already created, TCP 80/443 still forwarded to `aurora`.
 
-Immich versions must keep its server, machine-learning, and database expectations aligned. Upgrade only after reading the version-specific release notes.
+```powershell
+kubectl apply -k kubernetes/cert-manager
+kubectl -n cert-manager rollout status deploy/cert-manager
+```
+
+Create the database password in-cluster. Do not commit it.
+
+```powershell
+kubectl apply -f kubernetes/immich/namespace.yaml
+$plain = Read-Host -AsSecureString "Immich POSTGRES_PASSWORD"
+$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($plain)
+$password = [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
+kubectl -n photos create secret generic immich-db --from-literal=POSTGRES_PASSWORD=$password
+[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+Remove-Variable plain, password, bstr
+```
+
+Apply Postgres and the library PVC, then the chart with `microk8s helm3` on `aurora` (the Windows `helm` client is not required):
+
+```powershell
+kubectl apply -k kubernetes/immich
+kubectl -n photos rollout status statefulset/immich-postgres
+scp kubernetes/immich/values.yaml ttelge@aurora:/tmp/immich-values.yaml
+ssh ttelge@aurora "microk8s helm3 upgrade --install immich oci://ghcr.io/immich-app/immich-charts/immich --version 0.13.2 -n photos -f /tmp/immich-values.yaml; rm -f /tmp/immich-values.yaml"
+kubectl -n photos wait --for=condition=Ready certificate --all --timeout=300s
+kubectl -n photos get pods,ingress,secret,pvc
+```
+
+Create the Immich admin user at `https://photos.trentontelge.com` from outside the LAN (or via `photos.home.arpa`). Do not Ingress PostgreSQL or Valkey.
+
+```powershell
+kubectl -n photos exec statefulset/immich-postgres -- pg_dump -U immich immich
+```
 
 ## Home Assistant
 

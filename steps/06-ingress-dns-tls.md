@@ -19,22 +19,22 @@ ha.home.arpa       -> 192.168.1.150
 
 ## ClouDNS dynamic DNS
 
-Use a single public anchor name for the home connection, for example `home.trentontelge.com`. In ClouDNS:
+Use the primary domain `trentontelge.com` for the dynamic DNS connection. In ClouDNS:
 
-1. Add an `A` record for `home.trentontelge.com`.
+1. Add an `A` record for `trentontelge.com`.
 2. Enable ClouDNS Dynamic DNS for that record and copy the generated update URL or API credentials.
 3. The router has no built-in DDNS client, so use the host-level updater below.
 4. If you later use separate A or AAAA records, add each record's DynURL to the same updater. ClouDNS provides each DynURL and example scripts from the double-arrows Dynamic DNS control for the A or AAAA record.
 5. Verify that the record resolves to the current public address before requesting certificates.
 
-Create CNAME records in ClouDNS for the services you intentionally expose. The service names can follow `home.trentontelge.com`, but the apex `trentontelge.com` still needs its own DynURL if it is a separate A record:
+Create CNAME records in ClouDNS for the services you intentionally expose, pointing them directly to `trentontelge.com`:
 
 ```text
-plex.trentontelge.com       CNAME home.trentontelge.com
-photos.trentontelge.com     CNAME home.trentontelge.com
-git.trentontelge.com        CNAME home.trentontelge.com
-ha.trentontelge.com         CNAME home.trentontelge.com
-site.trentontelge.com       CNAME home.trentontelge.com
+plex.trentontelge.com       CNAME trentontelge.com
+photos.trentontelge.com     CNAME trentontelge.com
+git.trentontelge.com        CNAME trentontelge.com
+ha.trentontelge.com         CNAME trentontelge.com
+site.trentontelge.com       CNAME trentontelge.com
 ```
 
 For the apex site itself, the `trentontelge.com` A/ALIAS record must point to the current home public address or to a DNS provider feature that follows it. It must not continue pointing to the old hosting provider. A CNAME such as `www.trentontelge.com -> trentontelge.com` does not redirect the apex record. Verify the public result before testing certificates:
@@ -46,7 +46,7 @@ curl.exe -I http://trentontelge.com
 
 The HTTP response should come from the MicroK8s ingress, not an old Apache or shared-hosting server. If it still resolves to an old provider address, update the apex record in ClouDNS and wait for its TTL.
 
-If you create separate A or AAAA records, add each record's DynURL to `/etc/cloudns/dynurls`, one URL per line. At minimum, include the DynURL for both the apex `trentontelge.com` record and the `home.trentontelge.com` anchor unless your DNS provider supports an apex ALIAS/ANAME that follows the anchor automatically.
+If you create separate A or AAAA records, add each record's DynURL to `/etc/cloudns/dynurls`, one URL per line. At minimum, include the DynURL for `trentontelge.com`.
 
 ### Nokia BGW320-505 limitation
 
@@ -119,7 +119,7 @@ Confirm that HTTP reaches the ingress controller and redirects, and that HTTPS p
 
 ## TLS certificate management
 
-Do not buy ClouDNS HTTP API access. Issue certificates with cert-manager HTTP-01, installed from [kubernetes/cert-manager](../kubernetes/cert-manager) (not the MicroK8s addon). Let's Encrypt reaches TCP 80 on the public A record; the overlay `hostAliases` make the in-cluster self-check use `192.168.1.150` so the BGW320 hairpin gap does not matter.
+Do not buy ClouDNS HTTP API access. Issue certificates with cert-manager HTTP-01, installed from [kubernetes/cert-manager](../kubernetes/cert-manager) (not the MicroK8s addon). Let's Encrypt reaches TCP 80 on the public hostname; overlay `hostAliases` make the in-cluster self-check use `192.168.1.150` so the BGW320 hairpin gap does not matter. Add each new public hostname to that overlay before requesting its certificate.
 
 Follow the apply order in [steps/07-deploy-workloads.md](07-deploy-workloads.md).
 

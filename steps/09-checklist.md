@@ -14,6 +14,12 @@
     cert-manager/
       kustomization.yaml
       hostaliases-patch.yaml
+    immich/
+      kustomization.yaml
+      namespace.yaml
+      library-pv-pvc.yaml
+      postgres.yaml
+      values.yaml
   scripts/
     cloudns-ddns
     deploy-trentontelge-cert.sh
