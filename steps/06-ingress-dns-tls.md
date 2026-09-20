@@ -7,6 +7,13 @@ microk8s enable ingress
 microk8s kubectl get pods -n ingress
 ```
 
+Apply the tracked Traefik patch at [kubernetes/traefik-patch.yaml](../kubernetes/traefik-patch.yaml) to configure entrypoint transport timeouts (`readTimeout=0s`). Without this patch, Traefik enforces a default 60-second client read timeout on `web` and `websecure` entrypoints, causing large file uploads to fail with `502 Bad Gateway`:
+
+```powershell
+kubectl apply -f kubernetes/traefik-patch.yaml
+kubectl -n ingress rollout status ds/traefik
+```
+
 Create local DNS records in your router or DNS server, for example:
 
 ```text

@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: traefik
+  namespace: ingress
+spec:
+  template:
+    spec:
+      containers:
+        - name: traefik
+          args:
+            - "--entryPoints.metrics.address=:9100/tcp"
+            - "--entryPoints.traefik.address=:8080/tcp"
+            - "--entryPoints.web.address=:8000/tcp"
+            - "--entryPoints.websecure.address=:8443/tcp"
+            - "--entryPoints.web.transport.respondingTimeouts.readTimeout=0s"
+            - "--entryPoints.websecure.transport.respondingTimeouts.readTimeout=0s"
+            - "--entryPoints.web.transport.respondingTimeouts.idleTimeout=3600s"
+            - "--entryPoints.websecure.transport.respondingTimeouts.idleTimeout=3600s"
+            - "--api.dashboard=true"
+            - "--ping=true"
+            - "--metrics.prometheus=true"
+            - "--metrics.prometheus.entrypoint=metrics"
+            - "--providers.kubernetescrd"
+            - "--providers.kubernetescrd.allowEmptyServices=true"
+            - "--providers.kubernetesingress"
+            - "--providers.kubernetesingress.allowEmptyServices=true"
+            - "--providers.kubernetesingress.ingressendpoint.publishedservice=ingress/traefik"
+            - "--providers.kubernetesgateway"
+            - "--providers.kubernetesgateway.statusaddress.service.name=traefik"
+            - "--providers.kubernetesgateway.statusaddress.service.namespace=ingress"
+            - "--providers.kubernetesingressnginx"
+            - "--providers.kubernetesingressnginx.controllerclass=k8s.io/ingress-nginx"
+            - "--providers.kubernetesingressnginx.ingressclass=nginx"
+            - "--entryPoints.websecure.http.tls=true"
+            - "--log.level=INFO"

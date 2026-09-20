@@ -8,7 +8,7 @@ controllers:
         image:
           tag: v3.2.2
         env:
-          DB_HOSTNAME: immich-postgres
+          DB_HOSTNAME: immich-postgres.photos.svc.cluster.local
           DB_USERNAME: immich
           DB_DATABASE_NAME: immich
           DB_PASSWORD:
@@ -48,12 +48,19 @@ server:
       className: nginx
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt-prod
+        # Nginx Ingress annotations
         nginx.ingress.kubernetes.io/proxy-body-size: "0"
         nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
         nginx.ingress.kubernetes.io/proxy-max-temp-file-size: "0"
         nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
         nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
         nginx.ingress.kubernetes.io/proxy-connect-timeout: "3600"
+        nginx.ingress.kubernetes.io/client-body-timeout: "3600"
+        nginx.ingress.kubernetes.io/client-header-timeout: "3600"
+        nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
+        nginx.ingress.kubernetes.io/client-body-buffer-size: "64k"
+        # Traefik Ingress annotations
+        traefik.ingress.kubernetes.io/service.serverstransport: photos-immich-transport@kubernetescrd
 
       hosts:
         - host: photos.trentontelge.com

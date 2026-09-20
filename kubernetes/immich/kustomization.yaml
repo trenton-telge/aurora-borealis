@@ -4,3 +4,4 @@ resources:
   - namespace.yaml
   - library-pv-pvc.yaml
   - postgres.yaml
+  - traefik-middleware.yaml
