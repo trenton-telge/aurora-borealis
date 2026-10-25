@@ -1,4 +1,4 @@
-# Official Immich chart 0.13.2 / app v3.2.0.
+# Official Immich chart 0.13.4 / app v3.3.5.
 # Postgres is provided by kubernetes/immich/postgres.yaml, not this chart.
 
 controllers:
@@ -6,7 +6,7 @@ controllers:
     containers:
       main:
         image:
-          tag: v3.2.2
+          tag: v3.3.5
         env:
           DB_HOSTNAME: immich-postgres.photos.svc.cluster.local
           DB_USERNAME: immich
@@ -42,6 +42,16 @@ machine-learning:
       storageClass: microk8s-hostpath
 
 server:
+  persistence:
+    thumbs:
+      enabled: true
+      type: persistentVolumeClaim
+      size: 50Gi
+      accessMode: ReadWriteOnce
+      storageClass: microk8s-hostpath
+      globalMounts:
+        - path: /data/thumbs
+
   ingress:
     main:
       enabled: true

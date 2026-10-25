@@ -55,7 +55,7 @@ kubectl apply -k kubernetes/immich
 
 # Upgrade Immich Helm release on aurora
 scp kubernetes/immich/values.yaml ttelge@aurora:/tmp/immich-values.yaml
-ssh ttelge@aurora "microk8s helm3 upgrade --install immich oci://ghcr.io/immich-app/immich-charts/immich --version 0.13.2 -n photos -f /tmp/immich-values.yaml; rm -f /tmp/immich-values.yaml"
+ssh ttelge@aurora "microk8s helm3 upgrade --install immich oci://ghcr.io/immich-app/immich-charts/immich --version 0.13.4 -n photos -f /tmp/immich-values.yaml; rm -f /tmp/immich-values.yaml"
 ```
 
 ---

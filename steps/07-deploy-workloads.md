@@ -43,7 +43,7 @@ Install cert-manager and issuers (next section) before applying the site Ingress
 
 ## TLS with cert-manager HTTP-01
 
-Use the tracked overlay at [kubernetes/cert-manager](../kubernetes/cert-manager), not `microk8s enable cert-manager`. The overlay pins cert-manager v1.21.2 and sets `hostAliases` so the controller checks `trentontelge.com` at `192.168.1.150` (the BGW320 cannot hairpin the WAN IP). ClouDNS DynURL stays on the free plan; do not buy the ClouDNS HTTP API.
+Use the tracked overlay at [kubernetes/cert-manager](../kubernetes/cert-manager), not `microk8s enable cert-manager`. The overlay pins cert-manager v1.21.3 and sets `hostAliases` so the controller checks `trentontelge.com` at `192.168.1.150` (the BGW320 cannot hairpin the WAN IP). ClouDNS DynURL stays on the free plan; do not buy the ClouDNS HTTP API.
 
 From Windows, with `$env:KUBECONFIG` set and the SSH API tunnel up:
 
@@ -124,7 +124,7 @@ Apply Postgres and the library PVC, then the chart with `microk8s helm3` on `aur
 kubectl apply -k kubernetes/immich
 kubectl -n photos rollout status statefulset/immich-postgres
 scp kubernetes/immich/values.yaml ttelge@aurora:/tmp/immich-values.yaml
-ssh ttelge@aurora "microk8s helm3 upgrade --install immich oci://ghcr.io/immich-app/immich-charts/immich --version 0.13.2 -n photos -f /tmp/immich-values.yaml; rm -f /tmp/immich-values.yaml"
+ssh ttelge@aurora "microk8s helm3 upgrade --install immich oci://ghcr.io/immich-app/immich-charts/immich --version 0.13.4 -n photos -f /tmp/immich-values.yaml; rm -f /tmp/immich-values.yaml"
 kubectl -n photos wait --for=condition=Ready certificate --all --timeout=300s
 kubectl -n photos get pods,ingress,secret,pvc
 ```
@@ -163,7 +163,7 @@ Example container shape:
 ```yaml
 containers:
   - name: nginx
-    image: nginx:1.27-alpine
+    image: nginx:1.30-alpine
     ports:
       - name: http
         containerPort: 80

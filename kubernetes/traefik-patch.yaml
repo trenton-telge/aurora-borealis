@@ -4,10 +4,16 @@ metadata:
   name: traefik
   namespace: ingress
 spec:
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 0
   template:
     spec:
       containers:
         - name: traefik
+          image: docker.io/traefik:v3.7.16
           args:
             - "--entryPoints.metrics.address=:9100/tcp"
             - "--entryPoints.traefik.address=:8080/tcp"
