@@ -154,7 +154,45 @@ rm -f /tmp/traefik-patch.yaml /tmp/webgames.trentontelge.com.yaml /tmp/immich-va
 
 - **Traefik logs one remaining warning** about encoded characters in the request path: `entryPoints.<name>.http.encodedCharacters`. Decide per backend whether to set these options to `false`. See <https://doc.traefik.io/traefik/v3.8/migrate/v3/#encoded-characters-configuration-default-values>.
 
-- `aurora` has a pending kernel upgrade to `7.0.0-48-generic` and asks for a reboot.
+- **Kernel:** `aurora` installed `7.0.0-48-generic` and rebooted on 2026-12-13. Confirm with `uname -r`.
+
+## After a reboot
+
+Three things broke after the 2026-12-13 reboot. Check them in this order.
+
+**1. SMB mounts.** Every pod on a NAS PVC stays `Pending` with
+
+```text
+mount error: could not resolve address for EISENGATE: Unknown error
+```
+
+The PVs name the NAS by hostname (`//EISENGATE/microk8s-data`), and the name stopped resolving after the boot. The mount runs inside the `csi-smb-node` pod, which resolves through the cluster DNS, so a `/etc/hosts` entry on `aurora` alone may not reach it. Check from the cluster:
+
+```bash
+microk8s kubectl run dnstest --rm -it --image=busybox:1.38.0 --restart=Never -- nslookup EISENGATE
+```
+
+A `hosts` block in the CoreDNS Corefile fixes it for every pod. The address in this guide is `192.168.1.100`.
+
+**2. CoreDNS.** A bad Corefile edit leaves the running pods on the old config and crash-loops every new pod, so the cluster still answers DNS while the mistake is hidden:
+
+```bash
+microk8s kubectl -n kube-system logs deploy/coredns --previous --tail=20
+```
+
+Read the error line, fix the Corefile, and roll the Deployment again. Do not restart CoreDNS and change the Corefile in the same step.
+
+**3. Immich.** When the whole `photos` namespace restarts at once, the server often loses the race with PostgreSQL and exits:
+
+```text
+Error: connect ECONNREFUSED 10.152.183.185:5432
+```
+
+Immich does not wait for the database. It recovers on the next restart, which is usually one backoff later. To retry at once:
+
+```bash
+microk8s kubectl -n photos delete pod -l app.kubernetes.io/name=immich-server
+```
 
 ## Gitea 28 startup blockers
 
