@@ -47,4 +47,6 @@ Before upgrades:
 4. Upgrade one component at a time.
 5. Check pods, PVCs, ingress, and application logs after each change.
 
+The recorded upgrade sequence, the commands that worked, and the rollback for each workload are in [10-upgrade-workloads.md](10-upgrade-workloads.md). Keep that file current when you change a version.
+
 Keep this repository free of passwords, SMB secrets, kubeconfigs, private keys, DynURLs, and database dumps. Add a `.gitignore` before committing deployment files.

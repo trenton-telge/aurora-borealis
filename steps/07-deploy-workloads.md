@@ -97,7 +97,7 @@ Do not put the live MySQL datadir on the SMB PVC. Test restoring a dump into a s
 
 ## Immich
 
-Immich runs in `photos` at `photos.trentontelge.com`. PostgreSQL and Valkey use `microk8s-hostpath`. The library is `microk8s-data/immich-library` on the NAS. The tracked chart pin is Immich chart `0.13.2` / app `v3.2.0`; bump both together after reading Immich release notes.
+Immich runs in `photos` at `photos.trentontelge.com`. PostgreSQL and Valkey use `microk8s-hostpath`. The library is `microk8s-data/immich-library` on the NAS. The tracked chart pin is Immich chart `0.13.4` / app `v3.4.2`; bump both together after reading Immich release notes.
 
 Prerequisites: ClouDNS CNAME `photos.trentontelge.com` → `trentontelge.com`, NAS directory `immich-library/` already created, TCP 80/443 still forwarded to `aurora`.
 
@@ -163,7 +163,7 @@ Example container shape:
 ```yaml
 containers:
   - name: nginx
-    image: nginx:1.30-alpine
+    image: nginx:1.30.9-alpine
     ports:
       - name: http
         containerPort: 80

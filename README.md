@@ -13,5 +13,6 @@ Complete the steps in order:
 7. [Deploy workloads](steps/07-deploy-workloads.md)
 8. [Back up and operate the cluster](steps/08-backups-and-operations.md)
 9. [Review the repository and first-day checklist](steps/09-checklist.md)
+10. [Upgrade workloads](steps/10-upgrade-workloads.md)
 
 The Kubernetes SMB PV/PVC manifest is maintained separately at [kubernetes/synology-pv-pvc.yaml](kubernetes/synology-pv-pvc.yaml). Host-level scripts are in [scripts/](scripts/) and systemd units are in [systemd/](systemd/). Keep kubeconfigs, DynURLs, passwords, private keys, certificates, and database dumps out of Git.

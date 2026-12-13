@@ -25,6 +25,10 @@ metadata:
     app.kubernetes.io/name: gitea
 spec:
   replicas: 1
+  # SQLite allows one writer. Recreate stops the old pod before the new one
+  # starts, so an upgrade never runs two Gitea versions on one database file.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: gitea
@@ -35,7 +39,7 @@ spec:
     spec:
       containers:
         - name: gitea
-          image: gitea/gitea:1.22.6
+          image: gitea/gitea:28.4.0
           imagePullPolicy: IfNotPresent
           env:
             - name: GITEA__server__ROOT_URL
@@ -56,18 +60,26 @@ spec:
           volumeMounts:
             - name: gitea-data
               mountPath: /data
+          # A first start on a large database runs migrations before it serves
+          # HTTP. The startup probe allows 5 minutes for that, and holds the
+          # liveness probe back until it passes.
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /
               port: http
-            initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /
               port: http
-            initialDelaySeconds: 15
             periodSeconds: 15
+            failureThreshold: 4
 
       volumes:
         - name: gitea-data

@@ -1,4 +1,4 @@
-# Official Immich chart 0.13.4 / app v3.3.5.
+# Official Immich chart 0.13.4 / app v3.4.2.
 # Postgres is provided by kubernetes/immich/postgres.yaml, not this chart.
 
 controllers:
@@ -6,7 +6,7 @@ controllers:
     containers:
       main:
         image:
-          tag: v3.3.5
+          tag: v3.4.2
         env:
           DB_HOSTNAME: immich-postgres.photos.svc.cluster.local
           DB_USERNAME: immich

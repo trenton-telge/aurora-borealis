@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: traefik
-          image: docker.io/traefik:v3.7.16
+          image: docker.io/traefik:v3.8.1
           args:
             - "--entryPoints.metrics.address=:9100/tcp"
             - "--entryPoints.traefik.address=:8080/tcp"
@@ -32,11 +32,17 @@ spec:
             - "--providers.kubernetesingress"
             - "--providers.kubernetesingress.allowEmptyServices=true"
             - "--providers.kubernetesingress.ingressendpoint.publishedservice=ingress/traefik"
-            - "--providers.kubernetesgateway"
-            - "--providers.kubernetesgateway.statusaddress.service.name=traefik"
-            - "--providers.kubernetesgateway.statusaddress.service.namespace=ingress"
             - "--providers.kubernetesingressnginx"
             - "--providers.kubernetesingressnginx.controllerclass=k8s.io/ingress-nginx"
             - "--providers.kubernetesingressnginx.ingressclass=nginx"
+            # Keep the legacy naming scheme, which the Immich annotation
+            # photos-immich-transport@kubernetescrd depends on.
+            - "--providers.kubernetescrd.safeNaming=false"
             - "--entryPoints.websecure.http.tls=true"
+            # Strip headers whose names alias another header (X_Auth_User for
+            # X-Auth-User), so a client cannot spoof headers Traefik manages.
+            - "--entryPoints.web.http.aliasHeadersStrategy=delete"
+            - "--entryPoints.websecure.http.aliasHeadersStrategy=delete"
+            - "--entryPoints.metrics.http.aliasHeadersStrategy=delete"
+            - "--entryPoints.traefik.http.aliasHeadersStrategy=delete"
             - "--log.level=INFO"

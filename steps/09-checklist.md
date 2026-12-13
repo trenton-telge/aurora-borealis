@@ -36,6 +36,7 @@
     07-deploy-workloads.md
     08-backups-and-operations.md
     09-checklist.md
+    10-upgrade-workloads.md
 ```
 
 Commit declarative configuration and documentation. Keep secret values in an external secret manager or create them manually during deployment.
